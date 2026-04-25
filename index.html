@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Options Strategy Playbook — SPX/XSP</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --surface2: #181c23;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --subtle: #374151;
+    --green: #10b981;
+    --green-bg: rgba(16,185,129,0.1);
+    --green-border: rgba(16,185,129,0.25);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.1);
+    --red-border: rgba(239,68,68,0.25);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.1);
+    --amber-border: rgba(245,158,11,0.25);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.1);
+    --blue-border: rgba(59,130,246,0.25);
+    --purple: #8b5cf6;
+    --purple-bg: rgba(139,92,246,0.1);
+    --purple-border: rgba(139,92,246,0.25);
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+
+  /* TOP BAR */
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { font-family: var(--mono); font-size: 13px; color: var(--green); letter-spacing: 0.08em; }
+  .topbar-divider { width: 1px; height: 20px; background: var(--border2); }
+  .topbar-title { font-size: 13px; color: var(--muted); }
+  .topbar-badge { font-family: var(--mono); font-size: 10px; background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); padding: 3px 8px; border-radius: 4px; }
+
+  /* HERO */
+  .hero { padding: 4rem 2rem 3rem; max-width: 1100px; margin: 0 auto; }
+  .hero-label { font-family: var(--mono); font-size: 11px; color: var(--green); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+  .hero-title { font-size: clamp(28px, 5vw, 48px); font-weight: 300; color: var(--text); line-height: 1.15; margin-bottom: 16px; }
+  .hero-title strong { font-weight: 600; }
+  .hero-sub { font-size: 16px; color: var(--muted); max-width: 600px; margin-bottom: 2rem; }
+  .hero-stats { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .hero-stat { }
+  .hero-stat-val { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--green); }
+  .hero-stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* NAV TABS */
+  .tab-nav { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 56px; z-index: 90; }
+  .tab-nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 2rem; display: flex; gap: 0; overflow-x: auto; }
+  .tab-btn { padding: 14px 20px; font-size: 13px; font-weight: 500; color: var(--muted); background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; transition: all 0.15s; font-family: var(--sans); }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--green); }
+  .tab-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+  /* MAIN CONTENT */
+  .main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+  .strategy-panel { display: none; }
+  .strategy-panel.active { display: block; }
+
+  /* SECTION */
+  .section { margin-bottom: 2rem; }
+  .section-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* METRICS GRID */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 2rem; }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--mono); }
+  .metric-value { font-size: 20px; font-weight: 600; color: var(--text); font-family: var(--mono); }
+  .metric-value.green { color: var(--green); }
+  .metric-value.red { color: var(--red); }
+  .metric-value.amber { color: var(--amber); }
+  .metric-value.blue { color: var(--blue); }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } .rule-grid { grid-template-columns: 1fr !important; } .slots-grid { grid-template-columns: repeat(3,1fr) !important; } }
+
+  /* ACTION BOXES */
+  .action-box { padding: 16px; border-radius: 8px; border: 1px solid; }
+  .action-box.profit { background: var(--green-bg); border-color: var(--green-border); }
+  .action-box.loss { background: var(--red-bg); border-color: var(--red-border); }
+  .action-box.adjust { background: var(--amber-bg); border-color: var(--amber-border); }
+  .action-box.time { background: var(--blue-bg); border-color: var(--blue-border); }
+  .action-title { font-family: var(--mono); font-size: 10px; font-weight: 500; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .action-box.profit .action-title { color: var(--green); }
+  .action-box.loss .action-title { color: var(--red); }
+  .action-box.adjust .action-title { color: var(--amber); }
+  .action-box.time .action-title { color: var(--blue); }
+  .action-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  /* RULE GRID */
+  .rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rule-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .rule-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-family: var(--mono); }
+  .rule-value { font-size: 13px; color: var(--text); font-weight: 500; }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 6px; }
+  .check-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
+  .check-icon { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; }
+  .icon-go { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .icon-stop { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .icon-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .check-text { color: var(--text); font-size: 13px; line-height: 1.5; }
+  .check-text span { color: var(--muted); font-size: 12px; display: block; margin-top: 3px; }
+
+  /* ALERTS */
+  .alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; line-height: 1.6; border: 1px solid; }
+  .alert-warn { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+  .alert-info { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }
+  .alert-danger { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+  .alert-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+  .alert strong { font-weight: 600; }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .data-table th { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--muted); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.06em; background: var(--surface2); }
+  .data-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table .buy { color: var(--blue); font-weight: 600; font-family: var(--mono); }
+  .data-table .sell { color: var(--red); font-weight: 600; font-family: var(--mono); }
+  .data-table .mono { font-family: var(--mono); }
+
+  /* SLOTS */
+  .slots-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; margin-bottom: 12px; }
+  .slot { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 8px; text-align: center; }
+  .slot-num { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+  .slot-time { font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--green); }
+  .slot-tz { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+  /* WIDTH GRID */
+  .width-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  .width-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; text-align: center; }
+  .width-pts { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--text); }
+  .width-margin { font-family: var(--mono); font-size: 12px; color: var(--amber); margin-top: 6px; }
+  .width-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* EXAMPLE BOX */
+  .example-box { background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 16px; }
+  .example-title { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .example-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 12px; }
+  .example-row:last-child { border-bottom: none; }
+  .example-key { color: var(--muted); flex-shrink: 0; }
+  .example-val { font-family: var(--mono); font-weight: 500; color: var(--text); text-align: right; }
+  .example-val.green { color: var(--green); }
+  .example-val.red { color: var(--red); }
+  .example-val.big { font-size: 16px; }
+
+  /* STRATEGY HEADER */
+  .s-header { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .s-tag { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 4px; margin-bottom: 12px; border: 1px solid; }
+  .s-title { font-size: 28px; font-weight: 300; margin-bottom: 6px; }
+  .s-title strong { font-weight: 600; }
+  .s-sub { font-size: 14px; color: var(--muted); }
+
+  /* FOOTER */
+  .footer { border-top: 1px solid var(--border); margin-top: 4rem; padding: 2rem; text-align: center; }
+  .footer-text { font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.8; }
+  .footer-disclaimer { font-size: 12px; color: var(--subtle); margin-top: 12px; max-width: 600px; margin-left: auto; margin-right: auto; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">SPX/XSP</div>
+    <div class="topbar-divider"></div>
+    <div class="topbar-title">Options Strategy Playbook</div>
+  </div>
+  <div class="topbar-badge">v2.0 · Apr 2026</div>
+</div>
+
+<div class="hero">
+  <div class="hero-label">// Personal Trading Framework</div>
+  <div class="hero-title"><strong>4-Strategy</strong> Options<br>Income Playbook</div>
+  <div class="hero-sub">A systematic rules-based framework across intraday, weekly, and monthly timeframes. $100K allocation across four non-correlated strategies.</div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-val">$100K</div><div class="hero-stat-label">Total allocation</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">4</div><div class="hero-stat-label">Strategies</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">$2.2–3.2K</div><div class="hero-stat-label">Monthly income target</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">SPX · XSP</div><div class="hero-stat-label">Primary instruments</div></div>
+  </div>
+</div>
+
+<div class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" onclick="show(0)"><span class="tab-dot" style="background:#ef4444"></span>0DTE SPX</button>
+    <button class="tab-btn" onclick="show(1)"><span class="tab-dot" style="background:#3b82f6"></span>BWB SPX</button>
+    <button class="tab-btn" onclick="show(2)"><span class="tab-dot" style="background:#10b981"></span>Weekly Spread</button>
+    <button class="tab-btn" onclick="show(3)"><span class="tab-dot" style="background:#8b5cf6"></span>Covered Calls</button>
+    <button class="tab-btn" onclick="show(4)"><span class="tab-dot" style="background:#f59e0b"></span>Portfolio View</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ========== STRATEGY 1: 0DTE ========== -->
+  <div class="strategy-panel active" id="s0">
+    <div class="s-header">
+      <div class="s-tag" style="background:var(--red-bg);border-color:var(--red-border);color:var(--red);">Intraday · Same-day expiry · SPX</div>
+      <div class="s-title"><strong>0DTE</strong> SPX Put Spread</div>
+      <div class="s-sub">$25K allocation · 5 staggered entries daily · Premium-based strike selection · Trend-following</div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Allocation</div><div class="metric-value blue">$25,000</div></div>
+      <div class="metric"><div class="metric-label">Lots per entry</div><div class="metric-value">1 lot</div></div>
+      <div class="metric"><div class="metric-label">Max entries/day</div><div class="metric-value">5</div></div>
+      <div class="metric"><div class="metric-label">Target credit</div><div class="metric-value amber">$2.00–2.50</div></div>
+      <div class="metric"><div class="metric-label">Profit target</div><div class="metric-value green">75% credit</div></div>
+      <div class="metric"><div class="metric-label">Stop loss</div><div class="metric-value red">1.5× credit</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Entry time slots — ET</div>
+      <div class="slots-grid">
+        <div class="slot"><div class="slot-num">Slot 1</div><div class="slot-time">10:30</div><div class="slot-tz">AM ET</div></div>
+        <div class="slot"><div class="slot-num">Slot 2</div><div class="slot-time">11:30</div><div class="slot-tz">AM ET</div></div>
+        <div class="slot"><div class="slot-num">Slot 3</div><div class="slot-time">12:30</div><div class="slot-tz">PM ET</div></div>
+        <div class="slot"><div class="slot-num">Slot 4</div><div class="slot-time">1:30</div><div class="slot-tz">PM ET</div></div>
+        <div class="slot"><div class="slot-num">Slot 5</div><div class="slot-time">2:30</div><div class="slot-tz">PM ET</div></div>
+      </div>
+      <div class="alert alert-info">Each slot is independent. If circuit breaker triggers (2 losses), skip ALL remaining slots for the day — no exceptions.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Strike selection — premium-based method</div>
+      <div class="rule-grid" style="margin-bottom:12px;">
+        <div class="rule-item"><div class="rule-label">Target premium (gross credit)</div><div class="rule-value">$2.00 – $2.50 per spread</div></div>
+        <div class="rule-item"><div class="rule-label">Selection method</div><div class="rule-value">Find short put paying $2–2.50, attach wing below</div></div>
+      </div>
+      <div class="section-label" style="margin-top:1rem;">Spread width options — pick whichever achieves target premium</div>
+      <div class="width-grid">
+        <div class="width-card"><div class="width-pts">25 pts</div><div class="width-label">Narrowest</div><div class="width-margin">$2,500 margin</div></div>
+        <div class="width-card"><div class="width-pts">30 pts</div><div class="width-label">Narrow</div><div class="width-margin">$3,000 margin</div></div>
+        <div class="width-card"><div class="width-pts">35 pts</div><div class="width-label">Medium</div><div class="width-margin">$3,500 margin</div></div>
+        <div class="width-card"><div class="width-pts">40 pts</div><div class="width-label">Wide</div><div class="width-margin">$4,000 margin</div></div>
+      </div>
+      <div class="alert alert-warn" style="margin-top:10px;"><strong>Width is flexible</strong> — higher VIX = narrower width needed to achieve target. Lower VIX = wider width. Always prioritize the $2.00–$2.50 credit first, then select width.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Live example — strike selection walkthrough</div>
+      <div class="example-box">
+        <div class="example-title">// Example — SPX at 7,100, VIX 18, entry at 10:30 AM</div>
+        <div class="example-row"><span class="example-key">Step 1 — scan puts for target premium</span><span class="example-val">Find put paying $2.00–$2.50</span></div>
+        <div class="example-row"><span class="example-key">Short put found</span><span class="example-val">7,060 put @ $2.20 credit</span></div>
+        <div class="example-row"><span class="example-key">Step 2 — attach wing below (try widths)</span><span class="example-val">Try 25/30/35/40 pt wing</span></div>
+        <div class="example-row"><span class="example-key">Wing selected (30pt)</span><span class="example-val">Buy 7,030 put @ $0.65</span></div>
+        <div class="example-row"><span class="example-key">Net credit received</span><span class="example-val">$2.20 − $0.65 = $1.55 net</span></div>
+        <div class="example-row"><span class="example-key">Profit target (75% of net $1.55)</span><span class="example-val green">Close at $0.39 buyback</span></div>
+        <div class="example-row"><span class="example-key">Stop loss (1.5× net $1.55)</span><span class="example-val red">Close at $2.33 debit to buy back</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Pre-entry checklist — verify at every slot</div>
+      <div class="checklist">
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">VIX below 35 at time of entry<span>Check at each slot independently — VIX can spike intraday. If spike occurs mid-day, skip remaining slots.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">No macro event today — FOMC, CPI, NFP<span>Skip the ENTIRE day if any scheduled macro event. Not just the nearby slot — the whole day.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">SPX trend supports selling puts — 5-min chart<span>9 EMA above 21 EMA = uptrend = enter. 9 EMA below 21 EMA = downtrend = skip that slot only.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">Premium available between $2.00 and $2.50<span>If no strike achieves target premium — skip that slot. Do not force a trade with low premium.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-stop">✗</div><div class="check-text">Circuit breaker not triggered — 2 losses = full stop<span>Two losses in one day means stop all trading immediately. Log both trades and resume next session only.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-stop">✗</div><div class="check-text">No parameter changes — 90-day test rule<span>Zero changes to lot size, premium targets, time slots, or spread width during the 90-day live test period.</span></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Exit rules</div>
+      <div class="two-col">
+        <div class="action-box profit"><div class="action-title">// Profit target — 75% of net credit</div><div class="action-text">If net credit = $1.55, set GTC close order at $0.39 immediately after entry fills. Do not wait for more. Most fills happen within 1–3 hours of entry.</div></div>
+        <div class="action-box loss"><div class="action-title">// Stop loss — 1.5× net credit</div><div class="action-text">If net credit = $1.55, close immediately when position costs $2.33 to buy back. Exit at market — no averaging, no hoping. Hard rule.</div></div>
+        <div class="action-box time"><div class="action-title">// Time exit — 3:45 PM ET</div><div class="action-text">Close ALL open positions by 3:45 PM ET without exception. Never carry any spread into the last 15 minutes. Gamma is extremely dangerous near 0DTE close.</div></div>
+        <div class="action-box adjust"><div class="action-title">// Circuit breaker — 2 losses</div><div class="action-text">Two stop-loss hits in one day = immediately stop all trading. Close any open positions. Do not attempt slot 3, 4, or 5. Log and resume next trading day only.</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Margin management</div>
+      <div class="rule-grid">
+        <div class="rule-item"><div class="rule-label">Margin per lot — 25pt width</div><div class="rule-value">$2,500</div></div>
+        <div class="rule-item"><div class="rule-label">Margin per lot — 40pt width</div><div class="rule-value">$4,000</div></div>
+        <div class="rule-item"><div class="rule-label">Max simultaneous open positions</div><div class="rule-value">2–3 lots at any given time</div></div>
+        <div class="rule-item"><div class="rule-label">Max daily margin deployed</div><div class="rule-value">$10,000–$12,000 across 5 slots</div></div>
+        <div class="rule-item"><div class="rule-label">Cash reserve — always available</div><div class="rule-value">$13,000 minimum</div></div>
+        <div class="rule-item"><div class="rule-label">Max daily loss — circuit breaker</div><div class="rule-value">~$465–600 (2 SL hits at 1.5× avg credit)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STRATEGY 2: BWB ========== -->
+  <div class="strategy-panel" id="s1">
+    <div class="s-header">
+      <div class="s-tag" style="background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue);">Positional · 21 DTE · SPX Monthly</div>
+      <div class="s-title"><strong>Broken Wing</strong> Butterfly — SPX</div>
+      <div class="s-sub">$25K allocation · SPX monthly expiry · Carl Allen method · Delta-based strike selection · 1 lot starting</div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Allocation</div><div class="metric-value blue">$25,000</div></div>
+      <div class="metric"><div class="metric-label">Starting lots</div><div class="metric-value">1 SPX</div></div>
+      <div class="metric"><div class="metric-label">Win rate (Monte Carlo)</div><div class="metric-value green">~72%</div></div>
+      <div class="metric"><div class="metric-label">Profit target</div><div class="metric-value green">2.85% width</div></div>
+      <div class="metric"><div class="metric-label">Stop loss</div><div class="metric-value red">2.36× credit</div></div>
+      <div class="metric"><div class="metric-label">Time stop</div><div class="metric-value amber">7 DTE</div></div>
+    </div>
+
+    <div class="alert alert-warn"><strong>SPX margin note:</strong> Each lot requires $2,500–$4,000 margin depending on wing width. Start with 1 lot only on $25K. Scale to 2–3 lots after 3–4 profitable cycles.</div>
+
+    <div class="section">
+      <div class="section-label">Structure — 1 / 2 / 1 put ratio</div>
+      <table class="data-table">
+        <tr><th>Leg</th><th>Action</th><th>Delta target</th><th>Position</th><th>Wing rule</th><th>Qty</th></tr>
+        <tr><td>Upper long put</td><td class="buy">BUY</td><td class="mono">−0.32</td><td>Closest to ATM</td><td>—</td><td>1×</td></tr>
+        <tr><td>Short puts (body)</td><td class="sell">SELL</td><td class="mono">−0.28</td><td>Middle strike</td><td>Narrow wing above</td><td>2×</td></tr>
+        <tr><td>Lower long put</td><td class="buy">BUY</td><td class="mono">−0.21</td><td>Furthest OTM</td><td>Lower = 2× narrow width</td><td>1×</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Live example — current trade setup</div>
+      <div class="example-box">
+        <div class="example-title">// Based on your actual SPX setup — May 14 expiry, SPX ~7,137</div>
+        <div class="example-row"><span class="example-key">Upper long put (delta −0.32)</span><span class="example-val">BUY 7020</span></div>
+        <div class="example-row"><span class="example-key">Short puts (delta −0.28) × 2</span><span class="example-val">SELL 2× 6985</span></div>
+        <div class="example-row"><span class="example-key">Lower long put (corrected delta −0.21)</span><span class="example-val">BUY 6915 (not 6920)</span></div>
+        <div class="example-row"><span class="example-key">Narrow wing width (7020 − 6985)</span><span class="example-val">35 pts = $3,500</span></div>
+        <div class="example-row"><span class="example-key">Lower wing width (6985 − 6915)</span><span class="example-val">70 pts = 2× ✓ correct</span></div>
+        <div class="example-row"><span class="example-key">Minimum credit required (10% rule)</span><span class="example-val amber">$350 minimum to enter</span></div>
+        <div class="example-row"><span class="example-key">Profit target (2.85% of $3,500)</span><span class="example-val green">Close when buyback = $0.10</span></div>
+        <div class="example-row"><span class="example-key">Stop loss (2.36× credit of $3.50)</span><span class="example-val red">Close when debit to close = $8.26</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Pre-entry checklist — all must be green before entering</div>
+      <div class="checklist">
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">Entry at 21 DTE — Friday preferred, 11AM–1PM ET<span>Use the Friday closest to 21 days before monthly expiry. Avoid Mondays — wider spreads.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">SPX price above 200-day SMA<span>Bullish regime only for Put BWB. Below 200 SMA = switch to Call BWB structure or skip cycle.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">Weekly RSI between 40 and 70<span>RSI above 70 = reduce to 1 lot and proceed with caution. RSI below 40 = skip this cycle entirely.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">VIX between 15 and 35<span>Below 15 = premium too thin, not worth the risk. Above 35 = tail risk too elevated. Both = skip cycle.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">Net credit ≥ 10% of narrow wing width<span>Narrow wing $3,500 → need minimum $350 credit. If credit is below threshold, do not enter this cycle.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">Lower wing = exactly 2× upper wing width<span>Verify arithmetic before submitting. Upper 35pts → lower must be 70pts. Wrong ratio = wrong risk profile.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-stop">✗</div><div class="check-text">No FOMC, CPI, or NFP within the 21-day hold window<span>Check the full economic calendar from entry date to expiry. Any major event within window = skip cycle.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-warn">!</div><div class="check-text">Prefer entry on a down day — avoid all-time highs<span>Carl Allen: positions entered near ATH have highest probability of being tested. Enter on weakness when possible.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-warn">!</div><div class="check-text">Set GTC closing order immediately after entry fills<span>Profit target order must be live in the system before you close the platform. Do not forget this step.</span></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Exit rules</div>
+      <div class="two-col">
+        <div class="action-box profit"><div class="action-title">// Profit target — 2.85% of narrow width</div><div class="action-text">Close when buyback cost = 2.85% of narrow wing width. Example: $3,500 wing → close at $0.10. Set GTC limit order at entry. Typically fills by day 10–14.</div></div>
+        <div class="action-box loss"><div class="action-title">// Stop loss — 2.36× credit received</div><div class="action-text">Monitor position manually on IBKR. Multi-leg SL orders have slippage. When debit to close = 2.36× your credit → close all legs at market immediately.</div></div>
+        <div class="action-box time"><div class="action-title">// Time stop — 7 DTE hard close</div><div class="action-text">Close entire position at exactly 7 DTE regardless of P&L. Gamma risk spikes sharply in expiry week. No exceptions — this rule protects against the last-week blowup.</div></div>
+        <div class="action-box adjust"><div class="action-title">// Regime break — immediate exit</div><div class="action-text">If SPX breaks below 200-day SMA after entry → close immediately. This overrides all other rules. Trend break = thesis is invalidated = exit regardless of current P&L.</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Margin management — SPX</div>
+      <div class="rule-grid">
+        <div class="rule-item"><div class="rule-label">Margin per lot (35pt narrow wing)</div><div class="rule-value">~$3,500 (max loss = narrow width)</div></div>
+        <div class="rule-item"><div class="rule-label">Starting lots on $25K</div><div class="rule-value">1 lot only — $3,500 deployed</div></div>
+        <div class="rule-item"><div class="rule-label">Mandatory cash reserve (50% rule)</div><div class="rule-value">$21,500 untouched at all times</div></div>
+        <div class="rule-item"><div class="rule-label">Phase 2 — after month 3–4</div><div class="rule-value">2–3 lots when consistently profitable</div></div>
+        <div class="rule-item"><div class="rule-label">Roll capital requirement</div><div class="rule-value">Margin doubles on roll — reserve covers this</div></div>
+        <div class="rule-item"><div class="rule-label">Max loss per cycle (1 lot)</div><div class="rule-value">~$826 (2.36× $350 credit)</div></div>
+      </div>
+    </div>
+
+    <div class="alert alert-danger"><strong>Skip September:</strong> Historically the worst month for bullish put structures. Carl Allen explicitly flags September as high-risk for this strategy. Skip the cycle, preserve capital.</div>
+  </div>
+
+  <!-- ========== STRATEGY 3: WEEKLY PUT SPREAD ========== -->
+  <div class="strategy-panel" id="s2">
+    <div class="s-header">
+      <div class="s-tag" style="background:var(--green-bg);border-color:var(--green-border);color:var(--green);">Weekly · 7 DTE Rolling · XSP</div>
+      <div class="s-title"><strong>Weekly</strong> Put Credit Spread</div>
+      <div class="s-sub">$25K allocation · XSP · Every Friday · 7-day theta window · Complements BWB without margin conflict</div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Allocation</div><div class="metric-value blue">$25,000</div></div>
+      <div class="metric"><div class="metric-label">Lots</div><div class="metric-value">10–12 XSP</div></div>
+      <div class="metric"><div class="metric-label">DTE at entry</div><div class="metric-value">7 days</div></div>
+      <div class="metric"><div class="metric-label">Annual target</div><div class="metric-value green">25–30%</div></div>
+      <div class="metric"><div class="metric-label">Profit target</div><div class="metric-value green">50% credit</div></div>
+      <div class="metric"><div class="metric-label">Stop loss</div><div class="metric-value red">2× credit</div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Structure — bull put spread</div>
+      <table class="data-table">
+        <tr><th>Leg</th><th>Action</th><th>Delta</th><th>Width</th><th>Credit target</th></tr>
+        <tr><td>Short put</td><td class="sell">SELL</td><td class="mono">~−0.20</td><td rowspan="2" style="vertical-align:middle;">5 pts (XSP = $500 margin)</td><td rowspan="2" style="vertical-align:middle; color:var(--green); font-family:var(--mono);">$0.30–0.40</td></tr>
+        <tr><td>Long put</td><td class="buy">BUY</td><td class="mono">~−0.10</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Pre-entry checklist</div>
+      <div class="checklist">
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">Entry every Friday, 11AM–1PM ET — 7 DTE<span>Targets the following Friday expiry. Consistent timing each week removes decision fatigue.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">SPX above 200-day SMA — bullish regime only<span>Below 200 SMA = skip that week. This is a directional income strategy — regime matters.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">VIX between 15 and 35<span>Need sufficient premium for a 7-day hold to generate meaningful return on margin.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">Credit ≥ $0.30 per XSP spread<span>Below $0.30, the reward does not justify $500 margin tied up for 7 days. Skip the week.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-stop">✗</div><div class="check-text">No macro event (FOMC, CPI, NFP) within 7-day window<span>One skipped week preserves capital. One blown week erases four winning weeks.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-warn">!</div><div class="check-text">This strategy fills the 7-DTE window — no margin conflict with BWB<span>BWB is on SPX monthly. Weekly spread is on XSP weekly. Different instruments, different expiries — independent margin.</span></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Exit rules</div>
+      <div class="two-col">
+        <div class="action-box profit"><div class="action-title">// Profit target — 50% of credit</div><div class="action-text">Credit $0.35 → set GTC close at $0.175 immediately after entry. Most fills happen Wednesday–Thursday naturally as theta decays.</div></div>
+        <div class="action-box loss"><div class="action-title">// Stop loss — 2× credit</div><div class="action-text">Credit $0.35 → close when buyback = $0.70. Hard exit. No rolling, no averaging on this strategy — 7 days is too short to manage.</div></div>
+        <div class="action-box time"><div class="action-title">// Time exit — Thursday EOD</div><div class="action-text">Close by end of Thursday if profit target has not hit. Never carry into Friday expiry — pin risk on weekly options is real and unpredictable.</div></div>
+        <div class="action-box adjust"><div class="action-title">// No adjustments on this strategy</div><div class="action-text">7-day hold leaves no time for meaningful adjustments. Either the profit target hits, or the stop loss triggers. No rolling, no strike changes.</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Margin management</div>
+      <div class="rule-grid">
+        <div class="rule-item"><div class="rule-label">Margin per lot (5pt XSP)</div><div class="rule-value">$500</div></div>
+        <div class="rule-item"><div class="rule-label">10 lots deployed</div><div class="rule-value">$5,000 margin used</div></div>
+        <div class="rule-item"><div class="rule-label">Cash reserve</div><div class="rule-value">$20,000 available</div></div>
+        <div class="rule-item"><div class="rule-label">Weekly income target</div><div class="rule-value">$150–200 on 10 lots</div></div>
+        <div class="rule-item"><div class="rule-label">Max weekly loss (10 lots)</div><div class="rule-value">~$350 (2× credit × 10 lots)</div></div>
+        <div class="rule-item"><div class="rule-label">Annual income target</div><div class="rule-value">$6,500–8,000 (48 weeks)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STRATEGY 4: COVERED CALLS ========== -->
+  <div class="strategy-panel" id="s3">
+    <div class="s-header">
+      <div class="s-tag" style="background:var(--purple-bg);border-color:var(--purple-border);color:var(--purple);">Equity Income · Monthly · AMZN + NFLX + JEPQ</div>
+      <div class="s-title"><strong>Covered Calls</strong> on Existing Equity</div>
+      <div class="s-sub">Existing positions · Monthly premium overlay · Dividend income · Earnings-aware management · Singapore tax-optimized</div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">AMZN price</div><div class="metric-value">~$255</div></div>
+      <div class="metric"><div class="metric-label">NFLX price</div><div class="metric-value">~$93</div></div>
+      <div class="metric"><div class="metric-label">AMZN monthly CC</div><div class="metric-value green">$350–500</div></div>
+      <div class="metric"><div class="metric-label">NFLX monthly CC</div><div class="metric-value green">$150–250</div></div>
+      <div class="metric"><div class="metric-label">JEPQ distribution</div><div class="metric-value green">~$250/mo</div></div>
+      <div class="metric"><div class="metric-label">Combined monthly</div><div class="metric-value green">$750–1,000</div></div>
+    </div>
+
+    <div class="alert alert-danger"><strong>AMZN earnings April 29, 2026:</strong> Do NOT initiate covered call. Wait minimum 3–5 days post earnings for price to stabilize. AMZN near all-time high ~$255 — high IV around earnings benefits you AFTER the event.</div>
+    <div class="alert alert-warn"><strong>NFLX post-earnings:</strong> Dropped ~10% after Q1 2026 results. Current ~$93. Wait 1–2 weeks for stabilization before initiating first CC. Topping up from 60 to 100 shares costs ~$3,720 at current price.</div>
+
+    <div class="section">
+      <div class="section-label">Covered call rules — AMZN and NFLX</div>
+      <div class="rule-grid">
+        <div class="rule-item"><div class="rule-label">Strike selection</div><div class="rule-value">Delta 20–25 OTM</div></div>
+        <div class="rule-item"><div class="rule-label">DTE at entry</div><div class="rule-value">30–45 days</div></div>
+        <div class="rule-item"><div class="rule-label">Entry timing</div><div class="rule-value">After ex-dividend date each month</div></div>
+        <div class="rule-item"><div class="rule-label">Minimum premium threshold</div><div class="rule-value">≥ 1% of share price per month</div></div>
+        <div class="rule-item"><div class="rule-label">Profit target</div><div class="rule-value">50% of credit — close and redeploy</div></div>
+        <div class="rule-item"><div class="rule-label">Earnings hard rule</div><div class="rule-value">Close or roll 5 days BEFORE earnings</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Practical examples at current prices</div>
+      <div class="two-col">
+        <div class="example-box">
+          <div class="example-title">// AMZN — 100 shares at ~$255</div>
+          <div class="example-row"><span class="example-key">CC strike (delta 20–25)</span><span class="example-val">~$275–285</span></div>
+          <div class="example-row"><span class="example-key">DTE</span><span class="example-val">30–45 days</span></div>
+          <div class="example-row"><span class="example-key">Premium estimate</span><span class="example-val">$3.50–5.00/share</span></div>
+          <div class="example-row"><span class="example-key">Monthly income</span><span class="example-val green">$350–500/month</span></div>
+          <div class="example-row"><span class="example-key">Next earnings</span><span class="example-val red">April 29, 2026</span></div>
+        </div>
+        <div class="example-box">
+          <div class="example-title">// NFLX — top up to 100 shares at ~$93</div>
+          <div class="example-row"><span class="example-key">Top-up cost (40 shares)</span><span class="example-val">~$3,720</span></div>
+          <div class="example-row"><span class="example-key">CC strike (delta 20–25)</span><span class="example-val">~$100–105</span></div>
+          <div class="example-row"><span class="example-key">Premium estimate</span><span class="example-val">$1.50–2.50/share</span></div>
+          <div class="example-row"><span class="example-key">Monthly income</span><span class="example-val green">$150–250/month</span></div>
+          <div class="example-row"><span class="example-key">Status</span><span class="example-val amber">Wait 1–2 weeks post-earnings</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Exit and management rules</div>
+      <div class="two-col">
+        <div class="action-box profit"><div class="action-title">// Profit — 50% of premium</div><div class="action-text">Close at 50% and immediately re-sell the next cycle. Monthly compounding of redeployment matters more than squeezing the last few dollars.</div></div>
+        <div class="action-box adjust"><div class="action-title">// Stock rallies toward strike</div><div class="action-text">Roll up and out — buy back current call, sell next month at a higher strike. Accept small debit only if next month's strike is meaningfully higher.</div></div>
+        <div class="action-box loss"><div class="action-title">// Stock drops hard</div><div class="action-text">Call expires worthless — keep full premium. Shares are cheaper but do not panic-sell the underlying. Re-sell next cycle at new lower strike which pays higher premium.</div></div>
+        <div class="action-box time"><div class="action-title">// Earnings — close 5 days before</div><div class="action-text">Hard rule for both AMZN and NFLX. Both stocks move 8–15% on earnings. Holding CC through earnings risks assignment on upside or large loss on IV crush.</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">JEPQ LSE (USD) — rules and tax optimization</div>
+      <div class="checklist">
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">Holding USD-denominated version on LSE — correct<span>GBP-hedged version adds currency drag that erodes the Singapore 15% tax saving. USD version confirmed correct.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">Tax saving vs US-listed: 15% vs 30% withholding<span>Singapore-UK treaty = 15% rate. US withholding = 30%. On $25K at 10% yield = saves ~$375/year in tax.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-go">✓</div><div class="check-text">No additional covered call overlay needed on JEPQ<span>JEPQ already runs an internal covered call strategy on Nasdaq-100. Adding your own CC would double-layer the strategy.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-warn">!</div><div class="check-text">Long-term hold — no stop loss on JEPQ<span>Monthly distribution cushions all drawdowns. Only exit if JEPQ fundamentally changes its strategy or stops distributions.</span></div></div>
+        <div class="check-item"><div class="check-icon icon-warn">!</div><div class="check-text">Reinvest distributions to compound the position<span>Reinvesting monthly distributions into more JEPQ shares compounds yield. Do not withdraw unless needed.</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PORTFOLIO VIEW ========== -->
+  <div class="strategy-panel" id="s4">
+    <div class="s-header">
+      <div class="s-tag" style="background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber);">Overview · $100K Total Portfolio</div>
+      <div class="s-title"><strong>Portfolio</strong> Summary</div>
+      <div class="s-sub">Full allocation breakdown, income targets, risk parameters, and regime playbook across all 4 strategies</div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Allocation breakdown</div>
+      <table class="data-table">
+        <tr><th>#</th><th>Strategy</th><th>Instrument</th><th>Allocation</th><th>Timeframe</th><th>Monthly target</th><th>Annual target</th></tr>
+        <tr><td style="color:var(--red);font-family:var(--mono);font-weight:600;">01</td><td>0DTE Put Spread</td><td>SPX</td><td class="mono">$25,000</td><td>Intraday</td><td class="mono" style="color:var(--green);">$800–1,200</td><td class="mono" style="color:var(--green);">40–60%</td></tr>
+        <tr><td style="color:var(--blue);font-family:var(--mono);font-weight:600;">02</td><td>BWB Butterfly</td><td>SPX Monthly</td><td class="mono">$25,000</td><td>21 DTE</td><td class="mono" style="color:var(--green);">$200–350</td><td class="mono" style="color:var(--green);">30–35%</td></tr>
+        <tr><td style="color:var(--green);font-family:var(--mono);font-weight:600;">03</td><td>Weekly Put Spread</td><td>XSP Weekly</td><td class="mono">$25,000</td><td>7 DTE</td><td class="mono" style="color:var(--green);">$500–700</td><td class="mono" style="color:var(--green);">25–30%</td></tr>
+        <tr><td style="color:var(--purple);font-family:var(--mono);font-weight:600;">04</td><td>Covered Calls + JEPQ</td><td>AMZN/NFLX/JEPQ</td><td class="mono">Existing equity</td><td>Monthly</td><td class="mono" style="color:var(--green);">$750–1,000</td><td class="mono" style="color:var(--green);">13–22%</td></tr>
+        <tr style="background:var(--surface2);"><td colspan="3" style="font-weight:600;">Total portfolio</td><td class="mono" style="font-weight:600;">$100,000</td><td>—</td><td class="mono" style="color:var(--green);font-weight:600;">$2,250–3,250</td><td class="mono" style="color:var(--green);font-weight:600;">~28–35%</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Universal filters — apply across all strategies</div>
+      <div class="rule-grid">
+        <div class="rule-item"><div class="rule-label">VIX hard stop — all strategies</div><div class="rule-value">Above 35 = skip everything except JEPQ hold</div></div>
+        <div class="rule-item"><div class="rule-label">Macro event days</div><div class="rule-value">FOMC / CPI / NFP = skip 0DTE and weekly spread</div></div>
+        <div class="rule-item"><div class="rule-label">Trend filter — all option strategies</div><div class="rule-value">SPX below 200 SMA = no put-selling strategies</div></div>
+        <div class="rule-item"><div class="rule-label">Earnings filter — CC positions</div><div class="rule-value">Close AMZN and NFLX CC 5 days before print</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Regime playbook — what to do in each market condition</div>
+      <table class="data-table">
+        <tr><th>Market condition</th><th>0DTE</th><th>BWB</th><th>Weekly spread</th><th>Covered calls</th></tr>
+        <tr><td style="color:var(--green);">Bullish + VIX 15–25</td><td style="color:var(--green);">All 5 slots</td><td style="color:var(--green);">Enter full size</td><td style="color:var(--green);">10–12 lots</td><td style="color:var(--green);">Full delta 20–25</td></tr>
+        <tr><td style="color:var(--amber);">Sideways + VIX 25–35</td><td style="color:var(--amber);">Reduce to 3 slots</td><td style="color:var(--amber);">1 lot, wider wings</td><td style="color:var(--amber);">6–8 lots</td><td style="color:var(--amber);">Tighter delta 15–20</td></tr>
+        <tr><td style="color:var(--red);">Bearish (below 200 SMA)</td><td style="color:var(--red);">Skip entirely</td><td style="color:var(--amber);">Call BWB only</td><td style="color:var(--red);">Skip entirely</td><td style="color:var(--amber);">Very OTM or skip</td></tr>
+        <tr><td style="color:var(--red);">Crisis — VIX above 35</td><td style="color:var(--red);">Skip</td><td style="color:var(--red);">Skip</td><td style="color:var(--red);">Skip</td><td style="color:var(--amber);">Hold JEPQ — collect distribution</td></tr>
+        <tr><td style="color:var(--amber);">Earnings week (AMZN/NFLX)</td><td style="color:var(--green);">Normal</td><td style="color:var(--green);">Normal</td><td style="color:var(--green);">Normal</td><td style="color:var(--red);">Close CC 5 days before</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <div class="section-label">12-month scaling roadmap</div>
+      <table class="data-table">
+        <tr><th>Phase</th><th>Period</th><th>0DTE</th><th>BWB</th><th>Weekly</th><th>Focus</th></tr>
+        <tr><td style="color:var(--amber);">Paper</td><td>Month 1–2</td><td>Paper — all rules</td><td>Paper — 1 cycle</td><td>Paper — 4 weeks</td><td>Validate execution, slippage, fills</td></tr>
+        <tr><td style="color:var(--blue);">Live S1</td><td>Month 3</td><td>1 lot / slot</td><td>1 SPX lot</td><td>5 XSP lots</td><td>Learn real execution on IBKR</td></tr>
+        <tr><td style="color:var(--blue);">Live S2</td><td>Month 4–5</td><td>1 lot / slot</td><td>2 SPX lots</td><td>8 XSP lots</td><td>Build consistency</td></tr>
+        <tr><td style="color:var(--green);">Steady</td><td>Month 6+</td><td>1 lot / slot</td><td>3–5 SPX lots</td><td>10–12 XSP lots</td><td>Scale on proven track record only</td></tr>
+      </table>
+    </div>
+
+    <div class="alert alert-green"><strong>Core principle:</strong> Skip months are not failures — they are capital preservation. One skipped month of BWB or weekly spread costs you ~$300–700 in forgone income. One blown month without the filter costs you $3,000–8,000 in losses. The math always favors discipline over activity.</div>
+  </div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  <div class="footer-text">SPX/XSP Options Strategy Playbook · v2.0 · April 2026<br>Built for personal use and sharing with friends</div>
+  <div class="footer-disclaimer">This playbook is for educational and informational purposes only. Options trading involves substantial risk of loss and is not appropriate for all investors. Past performance is not indicative of future results. Always conduct your own research and consult a qualified financial advisor before trading.</div>
+</div>
+
+<script>
+  function show(n) {
+    document.querySelectorAll('.strategy-panel').forEach((s,i) => s.classList.toggle('active', i===n));
+    document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===n));
+  }
+</script>
+</body>
+</html>
